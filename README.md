@@ -1,6 +1,6 @@
 # Shaun Labs Website
 
-Official website for **Shaun Labs** (`https://shaunlabs.github.io`), built with Astro for GitHub Pages and Google Play Console developer verification.
+Official website for **Shaun Labs** (`https://shaun-labs.github.io`), built with Astro for GitHub Pages and Google Play Console developer verification.
 
 ## Pages
 
@@ -34,7 +34,7 @@ Update studio metadata, contact email, and app listings in `src/data/site.ts`.
 
 ## Deploy to GitHub Pages
 
-1. Create a public repository named `shaunlabs.github.io` under the `shaunlabs` GitHub account.
+1. Create a public repository named `shaun-labs.github.io` under the `shaun-labs` GitHub account.
 2. Push this project to the `main` branch.
 3. In the repository **Settings -> Pages**, set **Source** to **GitHub Actions**.
-4. The workflow in `.github/workflows/deploy.yml` builds and publishes `dist/` to `https://shaunlabs.github.io`.
+4. The workflow in `.github/workflows/deploy.yml` builds and publishes `dist/` to `https://shaun-labs.github.io`.

@@ -30,12 +30,12 @@ export const site = {
   tagline: 'Thoughtful software. Built for everyday life.',
   description:
     'Shaun Labs is an independent mobile software studio building offline-first Android, iOS, and Flutter applications for navigation, personal finance, and connected devices.',
-  url: 'https://shaunlabs.github.io',
-  githubUsername: 'shaunlabs',
-  githubUrl: 'https://github.com/shaunlabs',
+  url: 'https://shaun-labs.github.io',
+  githubUsername: 'shaun-labs',
+  githubUrl: 'https://github.com/shaun-labs',
   founderGithubUrl: 'https://github.com/shaunhossain',
   founderLinkedinUrl: 'https://www.linkedin.com/in/shaunhossain/',
-  repoUrl: 'https://github.com/shaunlabs/shaunlabs.github.io',
+  repoUrl: 'https://github.com/shaun-labs/shaun-labs.github.io',
   email: 'shaunlabs.dev@gmail.com',
   effectiveDate: 'December 31, 2026',
   nav: [
