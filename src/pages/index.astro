@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
+import { site, withBase } from '../data/site';
 ---
 
 <BaseLayout title={`${site.brand} | ${site.tagline}`} description={site.description}>
@@ -12,8 +12,8 @@ import { site } from '../data/site';
           {site.description} Led by {site.founder}, {site.brand} builds mobile products grounded in 5+ years of production Android, iOS, Flutter, and GIS systems engineering.
         </p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="/apps/">Explore our apps</a>
-          <a class="btn btn-secondary" href="/contact/">Get in touch</a>
+          <a class="btn btn-primary" href={withBase('/apps/')}>Explore our apps</a>
+          <a class="btn btn-secondary" href={withBase('/contact/')}>Get in touch</a>
         </div>
       </div>
 
@@ -99,7 +99,7 @@ import { site } from '../data/site';
           <h2>Studio applications</h2>
           <p>Independent apps and mobile utilities in active development at {site.brand}.</p>
         </div>
-        <a class="btn btn-secondary" href="/apps/">View all apps</a>
+        <a class="btn btn-secondary" href={withBase('/apps/')}>View all apps</a>
       </div>
 
       <div class="grid-2">
@@ -112,15 +112,15 @@ import { site } from '../data/site';
               </div>
               <div class="stack-sm">
                 <h3>
-                  <a class="app-title-link" href={`/apps/${app.slug}/`}>
+                  <a class="app-title-link" href={withBase(`/apps/${app.slug}/`)}>
                     {app.name}
                   </a>
                 </h3>
                 <p>{app.summary}</p>
               </div>
               <div class="app-links">
-                <a href={`/apps/${app.slug}/`}>App details</a>
-                <a href={`/apps/${app.slug}/privacy/`}>Privacy policy</a>
+                <a href={withBase(`/apps/${app.slug}/`)}>App details</a>
+                <a href={withBase(`/apps/${app.slug}/privacy/`)}>Privacy policy</a>
               </div>
             </article>
           ))
@@ -139,8 +139,8 @@ import { site } from '../data/site';
           </p>
         </div>
         <div class="btn-row">
-          <a class="btn btn-primary" href="/contact/">Contact Shaun Labs</a>
-          <a class="btn btn-secondary" href="/support/">Support center</a>
+          <a class="btn btn-primary" href={withBase('/contact/')}>Contact Shaun Labs</a>
+          <a class="btn btn-secondary" href={withBase('/support/')}>Support center</a>
         </div>
       </div>
     </div>

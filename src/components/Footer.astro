@@ -1,5 +1,5 @@
 ---
-import { site } from '../data/site';
+import { site, withBase } from '../data/site';
 
 const year = new Date().getFullYear();
 ---
@@ -7,7 +7,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="stack-sm">
-      <a class="footer-brand" href="/">
+      <a class="footer-brand" href={withBase('/')}>
         <svg
           width="24"
           height="24"
@@ -37,7 +37,7 @@ const year = new Date().getFullYear();
           {
             site.nav.map((item) => (
               <li>
-                <a href={item.href}>{item.label}</a>
+                <a href={withBase(item.href)}>{item.label}</a>
               </li>
             ))
           }
@@ -50,7 +50,7 @@ const year = new Date().getFullYear();
           {
             site.legalNav.map((item) => (
               <li>
-                <a href={item.href}>{item.label}</a>
+                <a href={withBase(item.href)}>{item.label}</a>
               </li>
             ))
           }

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import { site } from '../../data/site';
+import { site, withBase } from '../../data/site';
 ---
 
 <BaseLayout
@@ -25,17 +25,17 @@ import { site } from '../../data/site';
               </div>
               <div class="stack-sm">
                 <h2>
-                  <a class="app-title-link" href={`/apps/${app.slug}/`}>
+                  <a class="app-title-link" href={withBase(`/apps/${app.slug}/`)}>
                     {app.name}
                   </a>
                 </h2>
                 <p>{app.summary}</p>
               </div>
               <div class="app-actions">
-                <a class="btn btn-primary" href={`/apps/${app.slug}/`}>
+                <a class="btn btn-primary" href={withBase(`/apps/${app.slug}/`)}>
                   App details
                 </a>
-                <a class="btn btn-secondary" href={`/apps/${app.slug}/privacy/`}>
+                <a class="btn btn-secondary" href={withBase(`/apps/${app.slug}/privacy/`)}>
                   Privacy policy
                 </a>
               </div>
@@ -56,8 +56,8 @@ import { site } from '../../data/site';
           </p>
         </div>
         <div class="btn-row">
-          <a class="btn btn-secondary" href="/support/">Support center</a>
-          <a class="btn btn-secondary" href="/contact/">Contact Shaun Labs</a>
+          <a class="btn btn-secondary" href={withBase('/support/')}>Support center</a>
+          <a class="btn btn-secondary" href={withBase('/contact/')}>Contact Shaun Labs</a>
         </div>
       </article>
     </div>

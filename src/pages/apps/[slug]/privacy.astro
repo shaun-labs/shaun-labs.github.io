@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
-import { site, type AppEntry } from '../../../data/site';
+import { site, withBase, type AppEntry } from '../../../data/site';
 
 export function getStaticPaths() {
   return site.apps.map((app) => ({
@@ -31,12 +31,12 @@ const { app } = Astro.props;
     <div class="container">
       <article class="prose">
         <p class="breadcrumb">
-          <a href="/apps/">Apps</a> / <a href={`/apps/${app.slug}/`}>{app.name}</a> / Privacy Policy
+          <a href={withBase('/apps/')}>Apps</a> / <a href={withBase(`/apps/${app.slug}/`)}>{app.name}</a> / Privacy Policy
         </p>
 
         <h2>1. Scope</h2>
         <p>
-          This Privacy Policy applies specifically to the <strong>{app.name}</strong> mobile application (<code>{app.packageId}</code>) developed by {site.brand}. It supplements our <a href="/privacy/">website privacy policy</a>.
+          This Privacy Policy applies specifically to the <strong>{app.name}</strong> mobile application (<code>{app.packageId}</code>) developed by {site.brand}. It supplements our <a href={withBase('/privacy/')}>website privacy policy</a>.
         </p>
 
         <h2>2. Data collection and storage</h2>

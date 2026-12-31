@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../data/site';
 ---
 
 <BaseLayout title="Page not found" description="The requested page could not be found.">
@@ -10,8 +11,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         The page you requested does not exist or may have moved.
       </p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/">Return home</a>
-        <a class="btn btn-secondary" href="/apps/">View apps</a>
+        <a class="btn btn-primary" href={withBase('/')}>Return home</a>
+        <a class="btn btn-secondary" href={withBase('/apps/')}>View apps</a>
       </div>
     </div>
   </section>

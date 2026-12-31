@@ -1,23 +1,29 @@
 ---
-import { site } from '../data/site';
+import { site, withBase } from '../data/site';
 
 interface Props {
   currentPath: string;
 }
 
 const { currentPath } = Astro.props;
+const homePath = withBase('/');
 
 const isActive = (href: string) => {
+  const target = withBase(href);
   if (href === '/') {
-    return currentPath === '/' || currentPath === '/index.html';
+    return (
+      currentPath === homePath ||
+      currentPath === `${homePath}index.html` ||
+      currentPath === homePath.replace(/\/$/, '')
+    );
   }
-  return currentPath.startsWith(href);
+  return currentPath.startsWith(target);
 };
 ---
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/">
+    <a class="brand" href={withBase('/')}>
       <svg
         class="brand-mark"
         width="28"
@@ -42,7 +48,7 @@ const isActive = (href: string) => {
           site.nav.map((item) => (
             <li>
               <a
-                href={item.href}
+                href={withBase(item.href)}
                 class:list={['nav-link', { active: isActive(item.href) }]}
                 aria-current={isActive(item.href) ? 'page' : undefined}
               >
@@ -150,7 +156,7 @@ const isActive = (href: string) => {
           site.nav.map((item) => (
             <li>
               <a
-                href={item.href}
+                href={withBase(item.href)}
                 class:list={['mobile-nav-link', { active: isActive(item.href) }]}
                 aria-current={isActive(item.href) ? 'page' : undefined}
               >

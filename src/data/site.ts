@@ -22,6 +22,12 @@ export interface AppEntry {
   };
 }
 
+export function withBase(path: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${cleanPath}`;
+}
+
 export const site = {
   brand: 'Shaun Labs',
   founder: 'Md. Shaun Hossain',
@@ -30,12 +36,12 @@ export const site = {
   tagline: 'Thoughtful software. Built for everyday life.',
   description:
     'Shaun Labs is an independent mobile software studio building offline-first Android, iOS, and Flutter applications for navigation, personal finance, and connected devices.',
-  url: 'https://shaun-labs.github.io',
+  url: 'https://shaun-labs.github.io/shaunlabs.github.io',
   githubUsername: 'shaun-labs',
   githubUrl: 'https://github.com/shaun-labs',
   founderGithubUrl: 'https://github.com/shaunhossain',
   founderLinkedinUrl: 'https://www.linkedin.com/in/shaunhossain/',
-  repoUrl: 'https://github.com/shaun-labs/shaun-labs.github.io',
+  repoUrl: 'https://github.com/shaun-labs/shaunlabs.github.io',
   email: 'shaunlabs.dev@gmail.com',
   effectiveDate: 'December 31, 2026',
   nav: [
