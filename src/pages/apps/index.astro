@@ -15,7 +15,7 @@ import { site, withBase } from '../../data/site';
 
   <section class="section">
     <div class="container stack-lg">
-      <div class="grid-2">
+      <div class="grid-3">
         {
           site.apps.map((app) => (
             <article class="card card-interactive stack-md">
@@ -23,18 +23,40 @@ import { site, withBase } from '../../data/site';
                 <span class="meta-pill">{app.status}</span>
                 <span class="meta-note">{app.platform}</span>
               </div>
-              <div class="stack-sm">
-                <h2>
-                  <a class="app-title-link" href={withBase(`/apps/${app.slug}/`)}>
-                    {app.name}
-                  </a>
-                </h2>
-                <p>{app.summary}</p>
+              <div class="app-title-row">
+                {app.icon && (
+                  <img
+                    class="app-icon"
+                    src={withBase(app.icon)}
+                    alt={`${app.name} icon`}
+                    width="52"
+                    height="52"
+                    loading="lazy"
+                  />
+                )}
+                <div class="stack-sm">
+                  <h2>
+                    <a class="app-title-link" href={withBase(`/apps/${app.slug}/`)}>
+                      {app.name}
+                    </a>
+                  </h2>
+                  <p>{app.summary}</p>
+                </div>
               </div>
               <div class="app-actions">
                 <a class="btn btn-primary" href={withBase(`/apps/${app.slug}/`)}>
                   App details
                 </a>
+                {app.video && (
+                  <a
+                    class="btn btn-secondary"
+                    href={app.video.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Watch demo ↗
+                  </a>
+                )}
                 <a class="btn btn-secondary" href={withBase(`/apps/${app.slug}/privacy/`)}>
                   Privacy policy
                 </a>
@@ -46,13 +68,17 @@ import { site, withBase } from '../../data/site';
 
       <article class="card notice-card">
         <div class="stack-sm">
-          <h3>Release updates & support</h3>
+          <h3>Release updates & demos</h3>
           <p>
-            Follow upcoming store releases under{' '}
+            Watch product demos on{' '}
+            <a href={site.youtubeUrl} target="_blank" rel="noopener noreferrer">
+              YouTube ({site.youtubeHandle}) ↗
+            </a>
+            , follow releases under{' '}
             <a href={site.githubUrl} target="_blank" rel="noopener noreferrer">
               github.com/{site.githubUsername} ↗
-            </a>{' '}
-            or contact <a href={`mailto:${site.email}`}>{site.email}</a> with feedback.
+            </a>
+            , or contact <a href={`mailto:${site.email}`}>{site.email}</a> with feedback.
           </p>
         </div>
         <div class="btn-row">
@@ -71,6 +97,20 @@ import { site, withBase } from '../../data/site';
     justify-content: space-between;
     gap: 0.75rem;
     flex-wrap: wrap;
+  }
+
+  .app-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .app-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 0.75rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
   }
 
   .app-title-link {

@@ -36,6 +36,14 @@ import { site, withBase } from '../data/site';
             <dd>Navigation, utilities, connected devices</dd>
           </div>
           <div>
+            <dt>YouTube</dt>
+            <dd>
+              <a href={site.youtubeUrl} target="_blank" rel="noopener noreferrer">
+                {site.youtubeHandle} ↗
+              </a>
+            </dd>
+          </div>
+          <div>
             <dt>GitHub</dt>
             <dd>
               <a href={site.githubUrl} target="_blank" rel="noopener noreferrer">
@@ -102,7 +110,7 @@ import { site, withBase } from '../data/site';
         <a class="btn btn-secondary" href={withBase('/apps/')}>View all apps</a>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-3">
         {
           site.apps.map((app) => (
             <article class="card card-interactive stack-md">
@@ -110,16 +118,33 @@ import { site, withBase } from '../data/site';
                 <span class="meta-pill">{app.status}</span>
                 <span class="meta-note">{app.platform}</span>
               </div>
-              <div class="stack-sm">
-                <h3>
-                  <a class="app-title-link" href={withBase(`/apps/${app.slug}/`)}>
-                    {app.name}
-                  </a>
-                </h3>
-                <p>{app.summary}</p>
+              <div class="app-title-row">
+                {app.icon && (
+                  <img
+                    class="app-icon"
+                    src={withBase(app.icon)}
+                    alt={`${app.name} icon`}
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                  />
+                )}
+                <div class="stack-sm">
+                  <h3>
+                    <a class="app-title-link" href={withBase(`/apps/${app.slug}/`)}>
+                      {app.name}
+                    </a>
+                  </h3>
+                  <p>{app.summary}</p>
+                </div>
               </div>
               <div class="app-links">
                 <a href={withBase(`/apps/${app.slug}/`)}>App details</a>
+                {app.video && (
+                  <a href={app.video.url} target="_blank" rel="noopener noreferrer">
+                    Watch demo ↗
+                  </a>
+                )}
                 <a href={withBase(`/apps/${app.slug}/privacy/`)}>Privacy policy</a>
               </div>
             </article>
@@ -239,6 +264,20 @@ import { site, withBase } from '../data/site';
     flex-wrap: wrap;
   }
 
+  .app-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .app-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+
   .app-title-link {
     color: var(--text);
     text-decoration: none;
@@ -255,6 +294,8 @@ import { site, withBase } from '../data/site';
     gap: 1.25rem;
     font-size: 0.9375rem;
     font-weight: 500;
+    margin-top: auto;
+    padding-top: 0.25rem;
   }
 
   .cta-band {

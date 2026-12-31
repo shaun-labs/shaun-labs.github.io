@@ -3,6 +3,13 @@ export interface NavItem {
   href: string;
 }
 
+export interface AppVideo {
+  youtubeId: string;
+  url: string;
+  title: string;
+  caption?: string;
+}
+
 export interface AppEntry {
   slug: string;
   name: string;
@@ -10,6 +17,8 @@ export interface AppEntry {
   platform: string;
   status: string;
   packageId: string;
+  icon?: string;
+  video?: AppVideo;
   summary: string;
   overview: string;
   features: string[];
@@ -39,6 +48,8 @@ export const site = {
   url: 'https://shaun-labs.github.io',
   githubUsername: 'shaun-labs',
   githubUrl: 'https://github.com/shaun-labs',
+  youtubeHandle: '@shaunlabs',
+  youtubeUrl: 'https://www.youtube.com/@shaunlabs',
   founderGithubUrl: 'https://github.com/shaunhossain',
   founderLinkedinUrl: 'https://www.linkedin.com/in/shaunhossain/',
   repoUrl: 'https://github.com/shaun-labs/shaun-labs.github.io',
@@ -95,6 +106,43 @@ export const site = {
     },
   ],
   apps: [
+    {
+      slug: 'gpx-finder',
+      name: 'GPX Finder',
+      category: 'Navigation & Outdoors',
+      platform: 'Android (Kotlin / Jetpack Compose)',
+      status: 'Active development',
+      packageId: 'com.shaunhossain.gpxfinder',
+      icon: '/apps/gpx-finder-icon.png',
+      video: {
+        youtubeId: '7yGS2W9-X8U',
+        url: 'https://www.youtube.com/shorts/7yGS2W9-X8U',
+        title: 'GPX Finder — Offline Trail & GPS Companion for Android',
+        caption:
+          '20-second demo covering MapLibre vector maps, live weather and waypoint alerts, elevation and slope telemetry, 7-format export, and bilingual trip reports.',
+      },
+      summary:
+        'Offline-first trail and GPS companion for hiking, walking, jogging, and biking on Android.',
+      overview:
+        'GPX Finder helps hikers, runners, cyclists, and explorers navigate trails, record routes, and inspect elevation and speed telemetry without relying on constant mobile coverage. Built with Kotlin, Jetpack Compose, and MapLibre, it combines vector and offline maps, live weather and waypoint proximity alerts, 7-format track import/export, and shareable bilingual trip reports.',
+      features: [
+        'Vector and offline map explorer with live weather pill, follow-GPS mode, and waypoint proximity alerts',
+        'Real-time GPS track recorder with Android foreground service and boot-safe session recovery',
+        'Interactive dual-axis elevation, speed, and slope % telemetry charts',
+        'Import and export across 7 spatial formats: GPX, GPZ, KML, KMZ, TCX, GeoJSON, and FIT',
+        'Bilingual trip reports (English & বাংলা) and an organized on-device track library',
+      ],
+      dataPractices: {
+        collectsPersonalData:
+          'No account registration or advertising profile is required to use GPX Finder.',
+        localStorageOnly:
+          'Recorded tracks, imported GPX/KML/FIT files, waypoints, and trip reports are stored locally on your device.',
+        permissionsNote:
+          'Fine, coarse, and optional background location plus activity recognition and foreground service permissions are used only when recording tracks or displaying live GPS telemetry. Notification and storage access are requested only for active recording alerts and file import/export.',
+        thirdPartyServices:
+          'Map tiles and optional live weather lookups send map viewport or trail coordinates to configured map and weather providers when online.',
+      },
+    },
     {
       slug: 'sprout',
       name: 'Sprout',
