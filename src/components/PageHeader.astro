@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  lead: string;
+  meta?: string;
+}
+
+const { title, lead, meta } = Astro.props;
+---
+
+<section class="page-header">
+  <div class="container stack-sm">
+    <h1>{title}</h1>
+    <p class="page-lead">{lead}</p>
+    {meta && <p class="meta-note">{meta}</p>}
+  </div>
+</section>

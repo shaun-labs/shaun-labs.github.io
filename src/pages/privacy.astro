@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="Website Privacy Policy for Shaun Labs."
+>
+  <PageHeader
+    title="Privacy Policy"
+    lead="Shaun Labs respects your privacy. This policy describes how information is handled on this website."
+    meta={`Last updated: ${site.effectiveDate}`}
+  />
+
+  <section class="section">
+    <div class="container">
+      <article class="prose">
+        <p>
+          This website (<code>shaunlabs.github.io</code>) provides information about {site.brand} software products and services. This website privacy policy does not replace the individual privacy policies of {site.brand} applications, which are published alongside each app listing under <a href="/apps/">Apps</a>.
+        </p>
+
+        <h2>Information we collect</h2>
+        <p>
+          Information collected through this website is limited to what you voluntarily provide when contacting us, such as your email address and the contents of your message.
+        </p>
+        <ul>
+          <li>
+            <strong>Theme preference:</strong> Your light or dark theme setting is stored locally in your browser via <code>localStorage</code> and is never transmitted to us.
+          </li>
+          <li>
+            <strong>Static hosting:</strong> This website is hosted on GitHub Pages, which may process standard server request logs (such as IP address and browser user agent) to deliver pages and protect infrastructure.
+          </li>
+        </ul>
+
+        <h2>How we use information</h2>
+        <p>We may use information you send us to:</p>
+        <ul>
+          <li>Respond to inquiries.</li>
+          <li>Provide technical support.</li>
+          <li>Improve our website and services.</li>
+        </ul>
+
+        <h2>Data sharing</h2>
+        <p>
+          We do not sell personal information. Information may be shared with service providers only when necessary to operate our services or comply with applicable legal obligations.
+        </p>
+
+        <h2>Data security</h2>
+        <p>
+          We take reasonable measures to protect information against unauthorized access, disclosure, or misuse.
+        </p>
+
+        <h2>Third-party services</h2>
+        <p>
+          Our website or applications may link to third-party services, such as Google Play or GitHub. Their privacy practices are governed by their respective privacy policies.
+        </p>
+
+        <h2>Children's privacy</h2>
+        <p>
+          Our website is not intentionally designed to collect personal information from children without appropriate authorization.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          For privacy-related questions, email{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { site, type AppEntry } from '../../../data/site';
+
+export function getStaticPaths() {
+  return site.apps.map((app) => ({
+    params: { slug: app.slug },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: AppEntry;
+}
+
+const { app } = Astro.props;
+---
+
+<BaseLayout
+  title={`${app.name} Privacy Policy`}
+  description={`Privacy Policy for ${app.name} by ${site.brand}.`}
+>
+  <PageHeader
+    title={`${app.name} Privacy Policy`}
+    lead={`Data practices and privacy disclosures for ${app.name} (${app.packageId}).`}
+    meta={`Effective date: ${site.effectiveDate}`}
+  />
+
+  <section class="section">
+    <div class="container">
+      <article class="prose">
+        <p class="breadcrumb">
+          <a href="/apps/">Apps</a> / <a href={`/apps/${app.slug}/`}>{app.name}</a> / Privacy Policy
+        </p>
+
+        <h2>1. Scope</h2>
+        <p>
+          This Privacy Policy applies specifically to the <strong>{app.name}</strong> mobile application (<code>{app.packageId}</code>) developed by {site.brand}. It supplements our <a href="/privacy/">website privacy policy</a>.
+        </p>
+
+        <h2>2. Data collection and storage</h2>
+        <ul>
+          <li><strong>Personal data:</strong> {app.dataPractices.collectsPersonalData}</li>
+          <li><strong>On-device storage:</strong> {app.dataPractices.localStorageOnly}</li>
+        </ul>
+
+        <h2>3. Device permissions</h2>
+        <p>{app.dataPractices.permissionsNote}</p>
+
+        <h2>4. Third-party services</h2>
+        <p>{app.dataPractices.thirdPartyServices}</p>
+
+        <h2>5. Support communications & deletion requests</h2>
+        <p>
+          If you contact {site.brand} regarding {app.name}, we use your email address and message contents solely to investigate and answer your support request. You may request deletion of support correspondence by emailing{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+
+        <h2>6. Children's privacy</h2>
+        <p>
+          {app.name} is not designed to knowingly collect personal information from children without appropriate parental or guardian consent.
+        </p>
+
+        <h2>7. Contact</h2>
+        <p>
+          For privacy questions about {app.name}, email{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    font-size: 0.9375rem;
+    color: var(--text-subtle);
+  }
+</style>

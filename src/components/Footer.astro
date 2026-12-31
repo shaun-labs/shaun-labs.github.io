@@ -1,0 +1,152 @@
+---
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="stack-sm">
+      <a class="footer-brand" href="/">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 64 64"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect width="64" height="64" rx="14" fill="#0A1628" />
+          <path
+            d="M20 22C20 18.6863 22.6863 16 26 16H44V24H28V28H38C41.3137 28 44 30.6863 44 34V42C44 45.3137 41.3137 48 38 48H20V40H36V36H26C22.6863 36 20 33.3137 20 30V22Z"
+            fill="#3B82F6"
+          />
+          <rect x="38" y="16" width="6" height="8" rx="1.5" fill="#60A5FA" />
+        </svg>
+        <span>{site.brand}</span>
+      </a>
+      <p class="footer-summary">{site.tagline}</p>
+      <p class="footer-copy">
+        © {year} {site.brand}. Hosted on GitHub Pages.
+      </p>
+    </div>
+
+    <div class="footer-links-group">
+      <div>
+        <h2 class="footer-heading">Studio</h2>
+        <ul class="footer-list">
+          {
+            site.nav.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-heading">Legal</h2>
+        <ul class="footer-list">
+          {
+            site.legalNav.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-heading">Code</h2>
+        <ul class="footer-list">
+          <li>
+            <a href={site.githubUrl} target="_blank" rel="noopener noreferrer">
+              GitHub ({site.githubUsername}) ↗
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background-color: var(--bg-elevated);
+    padding-block: 3rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2.25rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 1.2fr 2fr;
+      align-items: start;
+    }
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--text);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .footer-summary {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+  }
+
+  .footer-copy {
+    font-size: 0.875rem;
+    color: var(--text-subtle);
+  }
+
+  .footer-links-group {
+    display: grid;
+    gap: 1.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  }
+
+  .footer-heading {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer-list a {
+    display: inline-block;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding-block: 0.125rem;
+  }
+
+  .footer-list a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+</style>

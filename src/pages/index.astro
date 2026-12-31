@@ -1,0 +1,279 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title={`${site.brand} | ${site.tagline}`} description={site.description}>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy stack-md">
+        <h1>{site.tagline}</h1>
+        <p class="hero-lead">
+          {site.description} Led by {site.founder}, {site.brand} builds mobile products grounded in 5+ years of production Android, iOS, Flutter, and GIS systems engineering.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/apps/">Explore our apps</a>
+          <a class="btn btn-secondary" href="/contact/">Get in touch</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel card" aria-label="Studio profile">
+        <dl class="studio-facts">
+          <div>
+            <dt>Studio</dt>
+            <dd>{site.brand}</dd>
+          </div>
+          <div>
+            <dt>Founder</dt>
+            <dd>{site.founder}</dd>
+          </div>
+          <div>
+            <dt>Platforms</dt>
+            <dd>Android · iOS · Flutter</dd>
+          </div>
+          <div>
+            <dt>Focus</dt>
+            <dd>Navigation, utilities, connected devices</dd>
+          </div>
+          <div>
+            <dt>GitHub</dt>
+            <dd>
+              <a href={site.githubUrl} target="_blank" rel="noopener noreferrer">
+                @{site.githubUsername} ↗
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stack-lg">
+      <div class="stack-sm">
+        <h2>What we build</h2>
+        <p>Mobile experiences engineered around real-world workflows, offline resilience, and hardware integration.</p>
+      </div>
+
+      <div class="grid-3">
+        {
+          site.focusAreas.map((area) => (
+            <article class="card stack-sm">
+              <h3>{area.title}</h3>
+              <p>{area.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="section">
+    <div class="container stack-lg">
+      <div class="stack-sm">
+        <h2>Our approach</h2>
+        <p>Engineering standards carried into every application and SDK release.</p>
+      </div>
+
+      <div class="grid-4">
+        {
+          site.principles.map((item) => (
+            <article class="card stack-sm">
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="section">
+    <div class="container stack-lg">
+      <div class="section-row">
+        <div class="stack-sm">
+          <h2>Studio applications</h2>
+          <p>Independent apps and mobile utilities in active development at {site.brand}.</p>
+        </div>
+        <a class="btn btn-secondary" href="/apps/">View all apps</a>
+      </div>
+
+      <div class="grid-2">
+        {
+          site.apps.map((app) => (
+            <article class="card card-interactive stack-md">
+              <div class="app-meta">
+                <span class="meta-pill">{app.status}</span>
+                <span class="meta-note">{app.platform}</span>
+              </div>
+              <div class="stack-sm">
+                <h3>
+                  <a class="app-title-link" href={`/apps/${app.slug}/`}>
+                    {app.name}
+                  </a>
+                </h3>
+                <p>{app.summary}</p>
+              </div>
+              <div class="app-links">
+                <a href={`/apps/${app.slug}/`}>App details</a>
+                <a href={`/apps/${app.slug}/privacy/`}>Privacy policy</a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight cta-band">
+    <div class="container">
+      <div class="card cta-card">
+        <div class="stack-sm">
+          <h2>Have a question or project inquiry?</h2>
+          <p>
+            Contact {site.brand} at <a href={`mailto:${site.email}`}>{site.email}</a> or visit the support center.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/contact/">Contact Shaun Labs</a>
+          <a class="btn btn-secondary" href="/support/">Support center</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: 4rem 3.5rem;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(
+        circle at 85% 15%,
+        rgba(37, 99, 235, 0.14) 0%,
+        transparent 48%
+      ),
+      linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg) 100%);
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding-block: 5.5rem 4.75rem;
+    }
+  }
+
+  .hero-inner {
+    display: grid;
+    gap: 2.25rem;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1.45fr 1fr;
+      gap: 3rem;
+    }
+  }
+
+  .hero-lead {
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    max-width: 39rem;
+  }
+
+  .hero-panel {
+    background: var(--bg-elevated);
+  }
+
+  .studio-facts {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .studio-facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .studio-facts > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .studio-facts dt {
+    font-size: 0.875rem;
+    color: var(--text-subtle);
+    font-weight: 500;
+  }
+
+  .studio-facts dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: right;
+  }
+
+  .section-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .app-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .app-title-link {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .app-title-link:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+
+  .app-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .cta-band {
+    padding-bottom: 4.5rem;
+  }
+
+  .cta-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-subtle) 100%);
+  }
+
+  @media (min-width: 768px) {
+    .cta-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2rem;
+    }
+  }
+</style>

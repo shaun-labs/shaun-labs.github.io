@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Terms of Use"
+  description="Terms of Use for the Shaun Labs website and applications."
+>
+  <PageHeader
+    title="Terms of Use"
+    lead="By accessing this website, you agree to use it responsibly and in accordance with applicable laws."
+    meta={`Last updated: ${site.effectiveDate}`}
+  />
+
+  <section class="section">
+    <div class="container">
+      <article class="prose">
+        <h2>Website content</h2>
+        <p>
+          All website content on <code>shaunlabs.github.io</code>, including text, branding, graphics, and original materials, belongs to {site.brand} unless otherwise stated.
+        </p>
+
+        <h2>Application usage</h2>
+        <p>
+          Our applications may have separate terms, licenses, and policies. Please review the applicable terms before using an application.
+        </p>
+
+        <h2>Third-party links</h2>
+        <p>
+          This website may contain links to external websites, such as Google Play or GitHub. {site.brand} is not responsible for the content or practices of third-party websites.
+        </p>
+
+        <h2>Disclaimer</h2>
+        <p>
+          We aim to keep our website information accurate and up to date, but we do not guarantee that all information will always be complete or error-free.
+        </p>
+
+        <h2>Changes</h2>
+        <p>
+          We may update these terms from time to time. Continued use of this website after updates are posted constitutes acceptance of the revised terms.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          For questions regarding these terms, email{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

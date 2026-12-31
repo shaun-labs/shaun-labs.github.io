@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { site } from '../../data/site';
+---
+
+<BaseLayout
+  title="Apps"
+  description="Mobile applications and engineering projects built by Shaun Labs."
+>
+  <PageHeader
+    title="Our applications"
+    lead="Independent mobile apps and utilities built for everyday reliability, offline resilience, and clear privacy controls."
+  />
+
+  <section class="section">
+    <div class="container stack-lg">
+      <div class="grid-2">
+        {
+          site.apps.map((app) => (
+            <article class="card card-interactive stack-md">
+              <div class="app-header">
+                <span class="meta-pill">{app.status}</span>
+                <span class="meta-note">{app.platform}</span>
+              </div>
+              <div class="stack-sm">
+                <h2>
+                  <a class="app-title-link" href={`/apps/${app.slug}/`}>
+                    {app.name}
+                  </a>
+                </h2>
+                <p>{app.summary}</p>
+              </div>
+              <div class="app-actions">
+                <a class="btn btn-primary" href={`/apps/${app.slug}/`}>
+                  App details
+                </a>
+                <a class="btn btn-secondary" href={`/apps/${app.slug}/privacy/`}>
+                  Privacy policy
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <article class="card notice-card">
+        <div class="stack-sm">
+          <h3>Release updates & support</h3>
+          <p>
+            Follow upcoming store releases under{' '}
+            <a href={site.githubUrl} target="_blank" rel="noopener noreferrer">
+              github.com/{site.githubUsername} ↗
+            </a>{' '}
+            or contact <a href={`mailto:${site.email}`}>{site.email}</a> with feedback.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-secondary" href="/support/">Support center</a>
+          <a class="btn btn-secondary" href="/contact/">Contact Shaun Labs</a>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .app-title-link {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .app-title-link:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+
+  .app-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+    margin-top: auto;
+  }
+
+  .notice-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    background: var(--bg-subtle);
+  }
+
+  @media (min-width: 768px) {
+    .notice-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.75rem 2rem;
+    }
+  }
+</style>

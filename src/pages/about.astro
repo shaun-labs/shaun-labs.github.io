@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="About"
+  description="About Shaun Labs, an independent mobile software studio led by Md. Shaun Hossain."
+>
+  <PageHeader
+    title="About Shaun Labs"
+    lead="Independent mobile engineering focused on offline-first tools, navigation systems, and dependable everyday apps."
+  />
+
+  <section class="section">
+    <div class="container grid-about">
+      <div class="prose">
+        <p>
+          {site.brand} is an independent software studio founded by <strong>{site.founder}</strong> in {site.location}. We design and build Android, iOS, and Flutter applications that prioritize speed, battery efficiency, and clear user control.
+        </p>
+
+        <h2>Our mission</h2>
+        <p>
+          Build software that solves everyday problems cleanly, works reliably without a constant network connection, and respects the user's device and privacy.
+        </p>
+
+        <h2>Engineering background</h2>
+        <p>
+          {site.brand} is backed by over five years of commercial mobile and SDK engineering across GIS navigation, connected mobility, e-commerce, FinTech, enterprise HR, and national utility apps:
+        </p>
+        <ul>
+          {site.trackRecord.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <h2>What we value</h2>
+        <ul>
+          <li>
+            <strong>Purposeful design:</strong> Every feature serves a clear workflow without visual clutter.
+          </li>
+          <li>
+            <strong>Systems-level quality:</strong> Attention to background services, memory limits, offline sync, and automated testing.
+          </li>
+          <li>
+            <strong>Privacy awareness:</strong> Local-first storage whenever possible and transparent per-app disclosures.
+          </li>
+          <li>
+            <strong>Direct iteration:</strong> Real user feedback shapes each release and bug fix.
+          </li>
+        </ul>
+
+        <h2>Get in touch</h2>
+        <p>
+          For product support, feedback, or collaboration, email{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a> or visit the{' '}
+          <a href="/contact/">Contact page</a>.
+        </p>
+      </div>
+
+      <aside class="card stack-md summary-card" aria-label="Studio details">
+        <h3>Studio profile</h3>
+        <dl class="details-list">
+          <div>
+            <dt>Studio</dt>
+            <dd>{site.brand}</dd>
+          </div>
+          <div>
+            <dt>Founder</dt>
+            <dd>{site.founder}</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>{site.location}</dd>
+          </div>
+          <div>
+            <dt>Core stack</dt>
+            <dd>Kotlin · Swift · Flutter</dd>
+          </div>
+          <div>
+            <dt>Studio GitHub</dt>
+            <dd>
+              <a href={site.githubUrl} target="_blank" rel="noopener noreferrer">
+                github.com/{site.githubUsername} ↗
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Founder GitHub</dt>
+            <dd>
+              <a href={site.founderGithubUrl} target="_blank" rel="noopener noreferrer">
+                github.com/shaunhossain ↗
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>LinkedIn</dt>
+            <dd>
+              <a href={site.founderLinkedinUrl} target="_blank" rel="noopener noreferrer">
+                linkedin.com/in/shaunhossain ↗
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .grid-about {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .grid-about {
+      grid-template-columns: 1.45fr 1fr;
+    }
+  }
+
+  .details-list {
+    margin: 0;
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .details-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .details-list > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .details-list dt {
+    font-size: 0.875rem;
+    color: var(--text-subtle);
+    flex-shrink: 0;
+  }
+
+  .details-list dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+</style>

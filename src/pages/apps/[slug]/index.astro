@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { site, type AppEntry } from '../../../data/site';
+
+export function getStaticPaths() {
+  return site.apps.map((app) => ({
+    params: { slug: app.slug },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: AppEntry;
+}
+
+const { app } = Astro.props;
+---
+
+<BaseLayout title={app.name} description={app.summary}>
+  <PageHeader
+    title={app.name}
+    lead={app.summary}
+    meta={`${app.platform} · ${app.category} · ${app.status}`}
+  />
+
+  <section class="section">
+    <div class="container app-detail-grid">
+      <div class="prose">
+        <p class="breadcrumb">
+          <a href="/apps/">Apps</a> / {app.name}
+        </p>
+
+        <h2>Overview</h2>
+        <p>{app.overview}</p>
+
+        <h2>Key features</h2>
+        <ul>
+          {app.features.map((feature) => <li>{feature}</li>)}
+        </ul>
+
+        <h2>Support & privacy</h2>
+        <p>
+          For troubleshooting or bug reports, visit the <a href="/support/">Support Center</a> or email{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a>. Review the{' '}
+          <a href={`/apps/${app.slug}/privacy/`}>application privacy policy</a> for details on permissions and device storage.
+        </p>
+      </div>
+
+      <aside class="card stack-md" aria-label="Application details">
+        <h3>Application info</h3>
+        <dl class="info-list">
+          <div>
+            <dt>Developer</dt>
+            <dd>{site.brand}</dd>
+          </div>
+          <div>
+            <dt>Platform</dt>
+            <dd>{app.platform}</dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd>{app.category}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{app.status}</dd>
+          </div>
+          <div>
+            <dt>Package ID</dt>
+            <dd><code>{app.packageId}</code></dd>
+          </div>
+        </dl>
+
+        <div class="stack-sm">
+          {
+            app.playStoreUrl ? (
+              <a
+                class="btn btn-primary"
+                href={app.playStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Get it on Google Play ↗
+              </a>
+            ) : (
+              <p class="meta-note">
+                Google Play download link will appear here once published.
+              </p>
+            )
+          }
+          <a class="btn btn-secondary" href={`/apps/${app.slug}/privacy/`}>
+            Read app privacy policy
+          </a>
+          <a class="btn btn-secondary" href="/support/">
+            Get app support
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .app-detail-grid {
+    display: grid;
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .app-detail-grid {
+      grid-template-columns: 1.45fr 1fr;
+    }
+  }
+
+  .breadcrumb {
+    font-size: 0.9375rem;
+    color: var(--text-subtle);
+  }
+
+  .info-list {
+    margin: 0;
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .info-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .info-list > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .info-list dt {
+    font-size: 0.875rem;
+    color: var(--text-subtle);
+  }
+
+  .info-list dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+  }
+</style>
