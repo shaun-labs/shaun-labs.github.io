@@ -10,19 +10,40 @@ export interface AppVideo {
   caption?: string;
 }
 
+export interface AppScreenshot {
+  src: string;
+  title: string;
+  caption: string;
+  alt: string;
+}
+
+export interface AppFeatureGroup {
+  title: string;
+  description: string;
+  bullets: string[];
+}
+
 export interface AppEntry {
   slug: string;
+  aliases?: string[];
   name: string;
+  shortName?: string;
   category: string;
   platform: string;
   status: string;
   packageId: string;
   icon?: string;
+  featureGraphic?: string;
   video?: AppVideo;
+  screenshots?: AppScreenshot[];
+  supportedFormats?: string[];
+  ecosystems?: string[];
+  featureGroups?: AppFeatureGroup[];
   summary: string;
   overview: string;
   features: string[];
   playStoreUrl?: string;
+  privacyPath: string;
   dataPractices: {
     collectsPersonalData: string;
     localStorageOnly: string;
@@ -54,16 +75,18 @@ export const site = {
   founderLinkedinUrl: 'https://www.linkedin.com/in/shaunhossain/',
   repoUrl: 'https://github.com/shaun-labs/shaun-labs.github.io',
   email: 'shaunlabs.dev@gmail.com',
-  effectiveDate: 'December 31, 2026',
+  effectiveDate: 'January 2, 2027',
   nav: [
     { label: 'Home', href: '/' },
     { label: 'Apps', href: '/apps/' },
+    { label: 'Blog', href: '/blog/' },
     { label: 'About', href: '/about/' },
     { label: 'Support', href: '/support/' },
     { label: 'Contact', href: '/contact/' },
   ] satisfies NavItem[],
   legalNav: [
     { label: 'Privacy Policy', href: '/privacy/' },
+    { label: 'GPX Tracker Privacy', href: '/apps/gpx-tracker/privacy/' },
     { label: 'Terms of Use', href: '/terms/' },
   ] satisfies NavItem[],
   focusAreas: [
@@ -107,40 +130,153 @@ export const site = {
   ],
   apps: [
     {
-      slug: 'gpx-finder',
-      name: 'GPX Finder',
-      category: 'Navigation & Outdoors',
+      slug: 'gpx-tracker',
+      aliases: ['gpx-finder'],
+      name: 'GPX Tracker: Hike & Bike Maps',
+      shortName: 'GPX Tracker',
+      category: 'Maps & Navigation',
       platform: 'Android (Kotlin / Jetpack Compose)',
-      status: 'Active development',
+      status: 'Release Candidate',
       packageId: 'com.shaunhossain.gpxfinder',
-      icon: '/apps/gpx-finder-icon.png',
+      icon: '/apps/gpx-tracker/icon-512.png',
+      featureGraphic: '/apps/gpx-tracker/feature-graphic.png',
+      privacyPath: '/apps/gpx-tracker/privacy/',
+      supportedFormats: ['GPX', 'GPZ', 'KML', 'KMZ', 'TCX', 'GeoJSON', 'FIT'],
+      ecosystems: ['Garmin', 'OsmAnd', 'Strava', 'Komoot', 'AllTrails'],
       video: {
         youtubeId: '7yGS2W9-X8U',
         url: 'https://www.youtube.com/shorts/7yGS2W9-X8U',
-        title: 'GPX Finder — Offline Trail & GPS Companion for Android',
+        title: 'GPX Tracker — Offline Trail & GPS Companion for Android',
         caption:
           '20-second demo covering MapLibre vector maps, live weather and waypoint alerts, elevation and slope telemetry, 7-format export, and bilingual trip reports.',
       },
+      screenshots: [
+        {
+          src: '/apps/gpx-tracker/01-hero.png',
+          title: 'Offline Topo Maps & Live GPS HUD',
+          caption: 'Dark OLED MapLibre canvas with live coordinates, weather pill, and route preview.',
+          alt: 'GPX Tracker dark OLED map overview showing active trail route and live HUD',
+        },
+        {
+          src: '/apps/gpx-tracker/02-two-devices.png',
+          title: 'Daylight, Dark & Satellite Styles',
+          caption: 'Switch cleanly between Auto, Dark OLED, Light Daylight, Topo, and Satellite layers.',
+          alt: 'GPX Tracker side-by-side comparison of daylight topographic and satellite map styles',
+        },
+        {
+          src: '/apps/gpx-tracker/03-device-top.png',
+          title: 'Live GPS Track Recorder Cockpit',
+          caption: 'Moving time, distance, speed, cadence, steps, calories, and live elevation sparkline.',
+          alt: 'GPX Tracker live GPS track recording cockpit screen with telemetry metrics',
+        },
+        {
+          src: '/apps/gpx-tracker/04-device-bottom.png',
+          title: 'Dual-Axis Elevation & Speed Charts',
+          caption: 'Interactive chart scrubber to inspect every climb, descent, and grade percentage.',
+          alt: 'GPX Tracker interactive dual-axis elevation and speed chart with zoom detail',
+        },
+        {
+          src: '/apps/gpx-tracker/05-device-top.png',
+          title: 'Shareable Trip Reports & Peak Stats',
+          caption: 'Route map snapshots, 4-metric summary strip, viewpoints timeline, and bilingual reports.',
+          alt: 'GPX Tracker trip report sheet with fitted route map preview and peak metrics',
+        },
+        {
+          src: '/apps/gpx-tracker/06-device-bottom.png',
+          title: 'Route Planner & Multi-Track Pinning',
+          caption: 'Plan multi-point paths on terrain, measure distance, reverse tracks, or compare routes.',
+          alt: 'GPX Tracker multi-point route planner on topographic map',
+        },
+        {
+          src: '/apps/gpx-tracker/07-device-top.png',
+          title: 'Offline Safety Check-In & SOS',
+          caption: 'Prepare compact 2G-friendly GPS + MGRS SMS check-ins without background tracking.',
+          alt: 'GPX Tracker safety check-in bottom sheet with emergency contact and timer',
+        },
+        {
+          src: '/apps/gpx-tracker/08-device-bottom.png',
+          title: 'Local Trackbook & SAF Folders',
+          caption: 'Organize tracks, plans, and external SD card, Garmin, or Drive folders in Room SQLite.',
+          alt: 'GPX Tracker local library and external folder sync view',
+        },
+      ],
+      featureGroups: [
+        {
+          title: '7-Format Spatial Engine',
+          description: 'Open, inspect, edit, and export routes across seven standard formats.',
+          bullets: [
+            'Supports GPX, GPZ, KML, KMZ, TCX, GeoJSON, and FIT files',
+            'Export recorded trips in multiple spatial formats simultaneously',
+            'Works smoothly with Garmin, OsmAnd, Strava, Komoot, and AllTrails exports',
+          ],
+        },
+        {
+          title: 'Offline Vector Maps & DEM Terrain',
+          description: 'Powered by MapLibre for smooth zero-signal mountain and backcountry navigation.',
+          bullets: [
+            'Download regional MBTiles, custom trail packs, and DEM elevation tiles',
+            'Segmented offline storage budget tracker with Wi-Fi-only download control',
+            'Switch between Auto, Dark (OLED), Light (Daylight), Topo, and Satellite styles',
+          ],
+        },
+        {
+          title: 'Trail HUD & Live Navigation',
+          description: 'Contextual field instrumentation designed for one-handed outdoor visibility.',
+          bullets: [
+            'Distance-aware waypoint proximity banners for turns, summits, and campsites',
+            'Color-code routes by elevation, slope, or speed and pin multiple tracks at once',
+            'Live weather pill, north compass, scale bar, route planner, and Keep Screen Awake',
+          ],
+        },
+        {
+          title: 'Live GPS Recorder & Cockpit',
+          description: 'Dedicated activity profiles for hiking, trail running, biking, walking, and driving.',
+          bullets: [
+            'Tracks moving time, distance, speed, pace, altitude gain, steps, cadence, and calories',
+            'Foreground service with boot-safe crash recovery for unfinished sessions',
+            'One-tap viewpoint and photo waypoint pinning while recording',
+          ],
+        },
+        {
+          title: 'Telemetry Charts & Trip Reports',
+          description: 'Turn raw GPS logs into readable elevation profiles and shareable summaries.',
+          bullets: [
+            'Dual-axis elevation and speed/grade chart with interactive scrubber',
+            'Automatic Trip Report with route snapshot, peak badge, notes, and viewpoint timeline',
+            'Bilingual English and Bangla (বাংলা) report toggle with JPG and GPX export',
+          ],
+        },
+        {
+          title: 'Local-First Trackbook & SAF',
+          description: 'Fast Room SQLite storage with external folder mounting and zero forced accounts.',
+          bullets: [
+            'Browse Tracks, Plans, Folders, and lifetime Trackbook climb and distance totals',
+            'Mount SD cards, OsmAnd, Garmin, or Drive folders via Storage Access Framework',
+            'WAL integrity checks, one-tap database backup, and compact tools on device',
+          ],
+        },
+      ],
       summary:
-        'Offline-first trail and GPS companion for hiking, walking, jogging, and biking on Android.',
+        'Offline GPS route viewer, multi-format track recorder, and topo map navigator for hiking, biking, and trail running.',
       overview:
-        'GPX Finder helps hikers, runners, cyclists, and explorers navigate trails, record routes, and inspect elevation and speed telemetry without relying on constant mobile coverage. Built with Kotlin, Jetpack Compose, and MapLibre, it combines vector and offline maps, live weather and waypoint proximity alerts, 7-format track import/export, and shareable bilingual trip reports.',
+        'GPX Tracker: Hike & Bike Maps helps hikers, mountain bikers, trail runners, and overland explorers navigate routes, record live GPS telemetry, and inspect elevation profiles even with zero cell signal. Built natively in Kotlin and Jetpack Compose around MapLibre vector rendering and Room SQLite, it supports 7 spatial formats, downloadable MBTiles and DEM terrain, proximity alerts, bilingual trip reports, and local external folder mounting via Android SAF.',
       features: [
-        'Vector and offline map explorer with live weather pill, follow-GPS mode, and waypoint proximity alerts',
-        'Real-time GPS track recorder with Android foreground service and boot-safe session recovery',
-        'Interactive dual-axis elevation, speed, and slope % telemetry charts',
-        'Import and export across 7 spatial formats: GPX, GPZ, KML, KMZ, TCX, GeoJSON, and FIT',
-        'Bilingual trip reports (English & বাংলা) and an organized on-device track library',
+        'Offline MapLibre vector maps, regional MBTiles, trail packs, and DEM elevation terrain',
+        'Import, edit, and export across 7 spatial formats: GPX, GPZ, KML, KMZ, TCX, GeoJSON, and FIT',
+        'Live GPS recorder cockpit with Hiking, Trail Run, Biking, Walking, and Driving profiles',
+        'Interactive dual-axis elevation, speed, and slope % telemetry charts with LTTB downsampling',
+        'Waypoint proximity alerts, multi-track pinning, route planning, and 2G-friendly SMS safety check-ins',
+        'Bilingual trip reports (English & বাংলা) with MapSnapshotter previews and JPG/GPX export',
       ],
       dataPractices: {
         collectsPersonalData:
-          'No account registration or advertising profile is required to use GPX Finder.',
+          'No account registration, cloud login, or advertising profile is required to use GPX Tracker.',
         localStorageOnly:
-          'Recorded tracks, imported GPX/KML/FIT files, waypoints, and trip reports are stored locally on your device.',
+          'Recorded tracks, imported GPX/KML/KMZ/FIT/TCX/GeoJSON/GPZ files, waypoints, photos, and trip reports are stored locally on your device in Room SQLite and DataStore.',
         permissionsNote:
-          'Fine, coarse, and optional background location plus activity recognition and foreground service permissions are used only when recording tracks or displaying live GPS telemetry. Notification and storage access are requested only for active recording alerts and file import/export.',
+          'Foreground and optional background location, activity recognition, notifications, and Storage Access Framework (SAF) folder access are requested only for live GPS tracking, step/cadence telemetry, proximity alerts, and local file management.',
         thirdPartyServices:
-          'Map tiles and optional live weather lookups send map viewport or trail coordinates to configured map and weather providers when online.',
+          'When online, optional map tiles, rounded-coordinate weather forecasts, place search, trail routing, and elevation lookups send coordinates or queries over HTTPS to configured providers.',
       },
     },
     {
@@ -150,6 +286,7 @@ export const site = {
       platform: 'Android & iOS (Flutter / Native)',
       status: 'In development',
       packageId: 'com.shaunlabs.sprout',
+      privacyPath: '/apps/sprout/privacy/',
       summary:
         'Offline-first personal finance, investment, and habit tracker with encrypted local storage and optional sync.',
       overview:
@@ -178,6 +315,7 @@ export const site = {
       platform: 'Android',
       status: 'Independent project',
       packageId: 'com.shaunlabs.camerashutter',
+      privacyPath: '/apps/wifi-camera-shutter/privacy/',
       summary:
         'Zero-cloud peer-to-peer remote camera shutter and live viewfinder streaming over a local Wi-Fi hotspot.',
       overview:

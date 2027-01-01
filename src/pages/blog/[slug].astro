@@ -1,0 +1,199 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { site, withBase } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const formattedDate = new Date(`${post.data.pubDate}T00:00:00Z`).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <PageHeader
+    title={post.data.title}
+    lead={post.data.description}
+    meta={`${post.data.category} · ${formattedDate} · ${post.data.readingTime} · By ${site.founder}`}
+  />
+
+  <section class="section">
+    <div class="container article-layout">
+      <article class="prose article-prose">
+        <p class="breadcrumb">
+          <a href={withBase('/blog/')}>Blog</a> / {post.data.category}
+        </p>
+
+        {
+          post.data.coverImage && (
+            <figure class="article-figure">
+              <img
+                src={withBase(post.data.coverImage)}
+                alt={post.data.coverAlt ?? post.data.title}
+                loading="eager"
+                decoding="async"
+              />
+            </figure>
+          )
+        }
+
+        <div class="markdown-body">
+          <Content />
+        </div>
+
+        {
+          post.data.tags.length > 0 && (
+            <div class="tag-row" aria-label="Article tags">
+              {post.data.tags.map((tag: string) => <span class="meta-pill">{tag}</span>)}
+            </div>
+          )
+        }
+      </article>
+
+      <aside class="card stack-md article-aside" aria-label="About GPX Tracker">
+        <div class="aside-brand">
+          <img
+            src={withBase('/apps/gpx-tracker/icon-512.png')}
+            alt="GPX Tracker icon"
+            width="48"
+            height="48"
+          />
+          <div>
+            <h3>GPX Tracker</h3>
+            <p class="meta-note">Hike &amp; Bike Maps for Android</p>
+          </div>
+        </div>
+        <p>
+          Offline MapLibre vector maps, 7 spatial formats (GPX, GPZ, KML, KMZ, TCX, GeoJSON, FIT), live telemetry charts, and local-first Trackbook storage.
+        </p>
+        <div class="stack-sm">
+          <a class="btn btn-primary" href={withBase('/apps/gpx-tracker/')}>Explore GPX Tracker</a>
+          <a class="btn btn-secondary" href={withBase('/apps/gpx-tracker/privacy/')}>Privacy Policy</a>
+          <a class="btn btn-secondary" href={withBase('/blog/')}>All blog articles</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 0.9fr);
+    }
+  }
+
+  .breadcrumb {
+    font-size: 0.9375rem;
+    color: var(--text-subtle);
+  }
+
+  .article-figure {
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-subtle);
+  }
+
+  .article-figure img {
+    width: 100%;
+    max-height: 24rem;
+    object-fit: cover;
+    display: block;
+  }
+
+  .markdown-body :global(h2) {
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .markdown-body :global(p) {
+    margin-top: 0.875rem;
+  }
+
+  .markdown-body :global(ul),
+  .markdown-body :global(ol) {
+    margin-top: 0.75rem;
+    padding-left: 1.35rem;
+    color: var(--text-muted);
+  }
+
+  .markdown-body :global(li + li) {
+    margin-top: 0.45rem;
+  }
+
+  .markdown-body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.9375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .markdown-body :global(th),
+  .markdown-body :global(td) {
+    padding: 0.75rem 0.875rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .markdown-body :global(th) {
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .markdown-body :global(tr:last-child td) {
+    border-bottom: 0;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .article-aside {
+    position: sticky;
+    top: 5.5rem;
+  }
+
+  .aside-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .aside-brand img {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+  }
+</style>

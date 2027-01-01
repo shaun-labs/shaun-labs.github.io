@@ -1,6 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, withBase } from '../data/site';
+
+const featuredApp = site.apps.find((app) => app.slug === 'gpx-tracker');
+const recentPosts = (await getCollection('blog'))
+  .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime())
+  .slice(0, 3);
 ---
 
 <BaseLayout title={`${site.brand} | ${site.tagline}`} description={site.description}>
@@ -12,8 +18,8 @@ import { site, withBase } from '../data/site';
           {site.description} Led by {site.founder}, {site.brand} builds mobile products grounded in 5+ years of production Android, iOS, Flutter, and GIS systems engineering.
         </p>
         <div class="btn-row">
-          <a class="btn btn-primary" href={withBase('/apps/')}>Explore our apps</a>
-          <a class="btn btn-secondary" href={withBase('/contact/')}>Get in touch</a>
+          <a class="btn btn-primary" href={withBase('/apps/gpx-tracker/')}>Explore GPX Tracker</a>
+          <a class="btn btn-secondary" href={withBase('/blog/')}>Read the blog</a>
         </div>
       </div>
 
@@ -145,7 +151,90 @@ import { site, withBase } from '../data/site';
                     Watch demo ↗
                   </a>
                 )}
-                <a href={withBase(`/apps/${app.slug}/privacy/`)}>Privacy policy</a>
+                <a href={withBase(app.privacyPath)}>Privacy policy</a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    featuredApp && (
+      <section class="section">
+        <div class="container stack-lg">
+          <div class="section-row">
+            <div class="stack-sm">
+              <span class="meta-pill">Featured Release</span>
+              <h2>{featuredApp.name}</h2>
+              <p>{featuredApp.summary}</p>
+            </div>
+            <div class="btn-row">
+              <a class="btn btn-primary" href={withBase(`/apps/${featuredApp.slug}/`)}>
+                Full app showcase
+              </a>
+              <a class="btn btn-secondary" href={withBase(featuredApp.privacyPath)}>
+                Privacy policy
+              </a>
+            </div>
+          </div>
+
+          {featuredApp.featureGraphic && (
+            <a class="featured-banner" href={withBase(`/apps/${featuredApp.slug}/`)}>
+              <img
+                src={withBase(featuredApp.featureGraphic)}
+                alt={`${featuredApp.name} feature graphic`}
+                width="1024"
+                height="500"
+                loading="lazy"
+              />
+            </a>
+          )}
+
+          {featuredApp.screenshots && featuredApp.screenshots.length > 0 && (
+            <div class="featured-shots">
+              {featuredApp.screenshots.slice(0, 4).map((shot) => (
+                <a class="card featured-shot-card" href={withBase(`/apps/${featuredApp.slug}/#screenshots`)}>
+                  <img src={withBase(shot.src)} alt={shot.alt} loading="lazy" />
+                  <span class="featured-shot-caption">{shot.title}</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="container stack-lg">
+      <div class="section-row">
+        <div class="stack-sm">
+          <h2>Field guides &amp; engineering blog</h2>
+          <p>Offline map workflows, spatial file formats, and local-first Android engineering notes.</p>
+        </div>
+        <a class="btn btn-secondary" href={withBase('/blog/')}>View all articles</a>
+      </div>
+
+      <div class="grid-3">
+        {
+          recentPosts.map((post) => (
+            <article class="card stack-md blog-preview-card">
+              <div class="app-meta">
+                <span class="meta-pill">{post.data.category}</span>
+                <span class="status-tag">{post.data.readingTime}</span>
+              </div>
+              <div class="stack-sm">
+                <h3>
+                  <a class="app-title-link" href={withBase(`/blog/${post.id}/`)}>
+                    {post.data.title}
+                  </a>
+                </h3>
+                <p>{post.data.description}</p>
+              </div>
+              <div class="app-links">
+                <a href={withBase(`/blog/${post.id}/`)}>Read article</a>
               </div>
             </article>
           ))
@@ -316,5 +405,58 @@ import { site, withBase } from '../data/site';
       justify-content: space-between;
       padding: 2rem;
     }
+  }
+
+  .featured-banner {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .featured-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .featured-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+  }
+
+  .featured-shot-card {
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .featured-shot-card:hover {
+    border-color: var(--accent);
+  }
+
+  .featured-shot-card img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .featured-shot-caption {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .blog-preview-card {
+    display: flex;
+    flex-direction: column;
   }
 </style>

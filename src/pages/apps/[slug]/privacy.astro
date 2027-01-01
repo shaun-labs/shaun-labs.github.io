@@ -1,80 +1,840 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import PageHeader from '../../../components/PageHeader.astro';
 import { site, withBase, type AppEntry } from '../../../data/site';
 
 export function getStaticPaths() {
-  return site.apps.map((app) => ({
-    params: { slug: app.slug },
-    props: { app },
-  }));
+  return site.apps.flatMap((app) => {
+    const slugs = [app.slug, ...(app.aliases ?? [])];
+    return slugs.map((slug) => ({
+      params: { slug },
+      props: { app, canonicalSlug: app.slug },
+    }));
+  });
 }
 
 interface Props {
   app: AppEntry;
+  canonicalSlug: string;
 }
 
-const { app } = Astro.props;
+interface DataPracticeRow {
+  category: string;
+  collected: 'Yes' | 'Optional' | 'No';
+  purpose: string;
+  shared: string;
+}
+
+interface PermissionRow {
+  permission: string;
+  necessity: 'Required' | 'Optional' | 'Not Used';
+  purpose: string;
+}
+
+const { app, canonicalSlug } = Astro.props;
+const isGpxTracker = canonicalSlug === 'gpx-tracker';
+const isSprout = canonicalSlug === 'sprout';
+
+const dataPracticeRows: DataPracticeRow[] = isGpxTracker
+  ? [
+      {
+        category: 'Precise & Approximate Location (GPS)',
+        collected: 'Optional',
+        purpose: 'Live map positioning, GPS track recording, altitude/speed telemetry, and waypoint proximity alerts on your device.',
+        shared: 'Stored locally in Room SQLite; coordinates are sent only when you actively trigger optional online map tiles, weather, search, routing, or elevation requests.',
+      },
+      {
+        category: 'Background Location',
+        collected: 'Optional',
+        purpose: 'Continues recording your GPX/FIT/KML route and proximity banner alerts while the screen is locked or another app is open.',
+        shared: 'Processed locally by the foreground recording service; never uploaded to Shaun Labs.',
+      },
+      {
+        category: 'Physical Activity & Step Cadence',
+        collected: 'Optional',
+        purpose: 'Counts trail steps, cadence, and active activity transitions during live hike, walk, run, and bike recordings.',
+        shared: 'Stored locally per recorded track on device only.',
+      },
+      {
+        category: 'Tracks, Waypoints, Photos & Notes',
+        collected: 'Optional',
+        purpose: 'Saves imported routes, viewpoint pins, trip reports, and trail notes in local SQLite storage and user-selected SAF folders.',
+        shared: 'Never uploaded to Shaun Labs. Shared only when you manually export a GPX, JPG report, or file.',
+      },
+      {
+        category: 'Account, Contacts, Ads & Crash Analytics',
+        collected: 'No',
+        purpose: 'GPX Tracker requires no login or registration and includes zero advertising SDKs, Firebase Analytics, or third-party trackers.',
+        shared: 'Not collected and never shared.',
+      },
+    ]
+  : isSprout
+    ? [
+        {
+          category: 'Financial Entries, Budgets & Habits',
+          collected: 'Optional',
+          purpose: 'Records local expenses, accounts, investments, and habit completions inside on-device SQLite storage.',
+          shared: 'On-device only by default; encrypted backup is strictly opt-in.',
+        },
+        {
+          category: 'Biometric / PIN Verification',
+          collected: 'Optional',
+          purpose: 'Locks sensitive financial screens locally using Android/iOS Keystore or PBKDF2-protected PIN hashes.',
+          shared: 'Never leaves your device.',
+        },
+        {
+          category: 'Advertising ID & Third-Party Ads',
+          collected: 'No',
+          purpose: 'Sprout runs offline-first without advertising profiles or ad networks.',
+          shared: 'Not collected.',
+        },
+      ]
+    : [
+        {
+          category: 'Local Wi-Fi Viewfinder Stream',
+          collected: 'Optional',
+          purpose: 'Streams live camera preview frames directly between paired devices over your local Wi-Fi network or hotspot.',
+          shared: 'Peer-to-peer local network only; never routed through cloud servers.',
+        },
+        {
+          category: 'Captured Photos',
+          collected: 'Optional',
+          purpose: 'Saves captured camera images directly to local storage on the camera device.',
+          shared: 'Stored locally on device.',
+        },
+        {
+          category: 'Account & Analytics Data',
+          collected: 'No',
+          purpose: 'No sign-in, cloud account, or advertising analytics are used.',
+          shared: 'Not collected.',
+        },
+      ];
+
+const permissionRows: PermissionRow[] = isGpxTracker
+  ? [
+      {
+        permission: 'ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION',
+        necessity: 'Optional',
+        purpose: 'Shows your live position on offline/online maps, calculates speed/elevation/distance, and records GPS routes when granted.',
+      },
+      {
+        permission: 'ACCESS_BACKGROUND_LOCATION',
+        necessity: 'Optional',
+        purpose: 'Supports uninterrupted background track recording and waypoint proximity alerts when your phone is in a pocket or screen-off.',
+      },
+      {
+        permission: 'FOREGROUND_SERVICE & FOREGROUND_SERVICE_LOCATION',
+        necessity: 'Required',
+        purpose: 'Keeps an explicit persistent notification visible during active GPS recording so Android does not terminate live tracking.',
+      },
+      {
+        permission: 'ACTIVITY_RECOGNITION',
+        necessity: 'Optional',
+        purpose: 'Reads on-device step sensor and activity cadence metrics inside the live recorder cockpit.',
+      },
+      {
+        permission: 'POST_NOTIFICATIONS / POST_PROMOTED_NOTIFICATIONS',
+        necessity: 'Optional',
+        purpose: 'Displays ongoing live track stats and waypoint proximity notifications while recording.',
+      },
+      {
+        permission: 'Storage Access Framework (SAF) / MANAGE_EXTERNAL_STORAGE',
+        necessity: 'Optional',
+        purpose: 'Lets you mount SD cards or external GPX/OsmAnd/Garmin folders for bidirectional reading, writing, and offline MBTiles/DEM loading.',
+      },
+      {
+        permission: 'RECEIVE_BOOT_COMPLETED',
+        necessity: 'Required',
+        purpose: 'Safely detects interrupted recording sessions after an unexpected device reboot so unsaved points can be recovered.',
+      },
+      {
+        permission: 'INTERNET & ACCESS_NETWORK_STATE',
+        necessity: 'Optional',
+        purpose: 'Downloads optional offline MBTiles/DEM packs, online basemap tiles, weather pills, search results, routing, or elevation tiles when online.',
+      },
+      {
+        permission: 'SMS via ACTION_SENDTO (No SEND_SMS Permission)',
+        necessity: 'Optional',
+        purpose: 'Prepares a compact 2G-friendly safety check-in message with GPS and MGRS coordinates inside your device SMS app for manual review before sending.',
+      },
+    ]
+  : [
+      {
+        permission: 'Device Storage / SAF',
+        necessity: 'Optional',
+        purpose: app.dataPractices.permissionsNote,
+      },
+      {
+        permission: 'Local Network / Camera / Biometrics',
+        necessity: 'Optional',
+        purpose: 'Requested only when launching the corresponding local feature.',
+      },
+    ];
+
+const tocItems = [
+  { id: 'section-1', label: '1. Introduction' },
+  { id: 'section-2', label: '2. Information We Collect' },
+  { id: 'section-3', label: '3. Data Practices Summary' },
+  { id: 'section-4', label: '4. Device Permissions' },
+  { id: 'section-5', label: '5. Location & Offline Maps' },
+  { id: 'section-6', label: '6. How We Use Data' },
+  { id: 'section-7', label: '7. Storage & Security' },
+  { id: 'section-8', label: '8. Third-Party Services' },
+  { id: 'section-9', label: '9. Ads & Analytics' },
+  { id: 'section-10', label: '10. Data Sharing' },
+  { id: 'section-11', label: '11. Your Rights & Deletion' },
+  { id: 'section-12', label: '12. Children Privacy' },
+  { id: 'section-13', label: '13. Local-First Processing' },
+  { id: 'section-14', label: '14. Policy Updates' },
+  { id: 'section-15', label: '15. Contact Us' },
+];
 ---
 
 <BaseLayout
   title={`${app.name} Privacy Policy`}
-  description={`Privacy Policy for ${app.name} by ${site.brand}.`}
+  description={`Complete Privacy Policy and data safety disclosures for ${app.name} (${app.packageId}) by ${site.brand}.`}
 >
-  <PageHeader
-    title={`${app.name} Privacy Policy`}
-    lead={`Data practices and privacy disclosures for ${app.name} (${app.packageId}).`}
-    meta={`Effective date: ${site.effectiveDate}`}
-  />
-
-  <section class="section">
+  <section class="pp-header">
     <div class="container">
-      <article class="prose">
-        <p class="breadcrumb">
-          <a href={withBase('/apps/')}>Apps</a> / <a href={withBase(`/apps/${app.slug}/`)}>{app.name}</a> / Privacy Policy
-        </p>
+      <p class="pp-breadcrumb">
+        <a href={withBase('/')}>Home</a> / <a href={withBase('/apps/')}>Apps</a> /{' '}
+        <a href={withBase(`/apps/${canonicalSlug}/`)}>{app.name}</a> / Privacy Policy
+      </p>
 
-        <h2>1. Scope</h2>
-        <p>
-          This Privacy Policy applies specifically to the <strong>{app.name}</strong> mobile application (<code>{app.packageId}</code>) developed by {site.brand}. It supplements our <a href={withBase('/privacy/')}>website privacy policy</a>.
-        </p>
+      <div class="pp-header-row">
+        <div class="pp-title-block">
+          <span class="meta-pill">Official App Privacy Policy</span>
+          <h1>{app.name} Privacy Policy</h1>
+          <p class="pp-lead">
+            Transparent data practices, Android permissions, and local-first architecture disclosures for{' '}
+            <strong>{app.name}</strong> (<code>{app.packageId}</code>).
+          </p>
+        </div>
+        <div class="pp-actions no-print">
+          <button type="button" class="btn btn-secondary" onclick="window.print()">
+            Print / Save PDF
+          </button>
+          <a class="btn btn-primary" href={withBase(`/apps/${canonicalSlug}/`)}>
+            Back to App Page
+          </a>
+        </div>
+      </div>
 
-        <h2>2. Data collection and storage</h2>
-        <ul>
-          <li><strong>Personal data:</strong> {app.dataPractices.collectsPersonalData}</li>
-          <li><strong>On-device storage:</strong> {app.dataPractices.localStorageOnly}</li>
-        </ul>
+      <dl class="pp-meta-grid">
+        <div>
+          <dt>Effective Date</dt>
+          <dd>{site.effectiveDate}</dd>
+        </div>
+        <div>
+          <dt>Policy Version</dt>
+          <dd>1.0.0</dd>
+        </div>
+        <div>
+          <dt>Application ID</dt>
+          <dd><code>{app.packageId}</code></dd>
+        </div>
+        <div>
+          <dt>Platform</dt>
+          <dd>{app.platform}</dd>
+        </div>
+        <div>
+          <dt>Developer</dt>
+          <dd>{site.brand} ({site.founder})</dd>
+        </div>
+        <div>
+          <dt>Privacy Contact</dt>
+          <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
 
-        <h2>3. Device permissions</h2>
-        <p>{app.dataPractices.permissionsNote}</p>
+  <section class="section pp-body-section">
+    <div class="container pp-layout">
+      <aside class="pp-toc no-print" aria-label="Table of Contents">
+        <div class="pp-toc-card">
+          <p class="pp-toc-title">On this page</p>
+          <nav>
+            <ol class="pp-toc-list">
+              {tocItems.map((item) => (
+                <li>
+                  <a href={`#${item.id}`}>{item.label}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      </aside>
 
-        <h2>4. Third-party services</h2>
-        <p>{app.dataPractices.thirdPartyServices}</p>
+      <article class="pp-article prose">
+        <section id="section-1" class="pp-section">
+          <h2>1. Introduction</h2>
+          <p>
+            {site.brand} ("we", "our", or "us"), operated by {site.founder} in {site.location}, built{' '}
+            <strong>{app.name}</strong> (package <code>{app.packageId}</code>) as an offline-first mobile utility.
+            This Privacy Policy explains what information the application accesses, how data is processed on your device,
+            which optional external services are contacted when you have an internet connection, and how you can export
+            or delete your records at any time.
+          </p>
+          <p>
+            This policy applies solely to the {app.name} application and supplements the studio website disclosures at{' '}
+            <a href={withBase('/privacy/')}>{site.url}/privacy/</a>.
+          </p>
+        </section>
 
-        <h2>5. Support communications & deletion requests</h2>
-        <p>
-          If you contact {site.brand} regarding {app.name}, we use your email address and message contents solely to investigate and answer your support request. You may request deletion of support correspondence by emailing{' '}
-          <a href={`mailto:${site.email}`}>{site.email}</a>.
-        </p>
+        <section id="section-2" class="pp-section">
+          <h2>2. Information We Collect</h2>
+          <p>{app.dataPractices.collectsPersonalData}</p>
+          <p>{app.dataPractices.localStorageOnly}</p>
+          {isGpxTracker && (
+            <ul>
+              <li>
+                <strong>No Mandatory Account:</strong> You can open maps, import files, record tracks, and export data
+                without creating an account, signing in, or providing your name, email address, or phone number.
+              </li>
+              <li>
+                <strong>Track &amp; Map Content You Create:</strong> GPS track points, elevation profiles, waypoints,
+                viewpoint notes, attached photos, planned routes, and Trip Reports remain strictly on your device unless
+                you export or share them yourself.
+              </li>
+              <li>
+                <strong>Support Correspondence:</strong> If you email <a href={`mailto:${site.email}`}>{site.email}</a>,
+                we receive your email address and message content only to answer your support request.
+              </li>
+            </ul>
+          )}
+        </section>
 
-        <h2>6. Children's privacy</h2>
-        <p>
-          {app.name} is not designed to knowingly collect personal information from children without appropriate parental or guardian consent.
-        </p>
+        <section id="section-3" class="pp-section">
+          <h2>3. Summary of Data Practices</h2>
+          <p>
+            For clarity with Google Play Data Safety disclosures, the table below summarizes every data category handled
+            by {app.name}:
+          </p>
+          <div class="pp-table-wrap">
+            <table class="pp-table">
+              <thead>
+                <tr>
+                  <th>Data Category</th>
+                  <th>Status</th>
+                  <th>Primary Purpose</th>
+                  <th>External Sharing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dataPracticeRows.map((row) => (
+                  <tr>
+                    <td><strong>{row.category}</strong></td>
+                    <td>
+                      <span
+                        class={`pp-badge ${
+                          row.collected === 'Yes'
+                            ? 'pp-badge-required'
+                            : row.collected === 'Optional'
+                              ? 'pp-badge-optional'
+                              : 'pp-badge-none'
+                        }`}
+                      >
+                        {row.collected}
+                      </span>
+                    </td>
+                    <td>{row.purpose}</td>
+                    <td>{row.shared}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-        <h2>7. Contact</h2>
-        <p>
-          For privacy questions about {app.name}, email{' '}
-          <a href={`mailto:${site.email}`}>{site.email}</a>.
-        </p>
+        <section id="section-4" class="pp-section">
+          <h2>4. Device Permissions</h2>
+          <p>{app.dataPractices.permissionsNote}</p>
+          <div class="pp-table-wrap">
+            <table class="pp-table">
+              <thead>
+                <tr>
+                  <th>Permission / Capability</th>
+                  <th>Necessity</th>
+                  <th>Why It Is Used</th>
+                </tr>
+              </thead>
+              <tbody>
+                {permissionRows.map((row) => (
+                  <tr>
+                    <td><code>{row.permission}</code></td>
+                    <td>
+                      <span
+                        class={`pp-badge ${
+                          row.necessity === 'Required'
+                            ? 'pp-badge-required'
+                            : row.necessity === 'Optional'
+                              ? 'pp-badge-optional'
+                              : 'pp-badge-none'
+                        }`}
+                      >
+                        {row.necessity}
+                      </span>
+                    </td>
+                    <td>{row.purpose}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="section-5" class="pp-section">
+          <h2>5. Location Data &amp; Offline Map Usage</h2>
+          {isGpxTracker ? (
+            <>
+              <p>
+                Location access in GPX Tracker is strictly user-initiated and functional. You can still browse offline
+                maps and inspect imported GPX, KML, KMZ, FIT, TCX, GeoJSON, or GPZ files without granting location
+                access.
+              </p>
+              <p>
+                When you start a live recording or tap Locate Me, {app.name} reads fused/GPS coordinates to display your
+                cursor, update real-time elevation and slope metrics, calculate waypoint proximity alerts, and write track
+                points into your local Room SQLite database. If you grant background location, recording continues inside
+                a visible Android foreground notification while your screen is off.
+              </p>
+            </>
+          ) : (
+            <p>
+              {app.name} does not track your continuous background GPS location unless explicitly required by a user-started
+              session you enable inside the app.
+            </p>
+          )}
+        </section>
+
+        <section id="section-6" class="pp-section">
+          <h2>6. How We Use Information</h2>
+          <ul>
+            <li>To render interactive trail, street, and topographic maps on your screen (including offline MBTiles and DEM terrain).</li>
+            <li>To record, edit, chart, and export outdoor routes and trip summaries locally on your device.</li>
+            <li>To compute optional on-demand weather pills, route directions, geocoding searches, and DEM elevation profiles when you are connected to the internet.</li>
+            <li>To recover interrupted recording sessions after an unexpected device shutdown or reboot.</li>
+            <li>To respond to user-initiated support or privacy inquiries sent to {site.email}.</li>
+          </ul>
+        </section>
+
+        <section id="section-7" class="pp-section">
+          <h2>7. Data Storage, Security &amp; Retention</h2>
+          {isGpxTracker ? (
+            <>
+              <p>
+                GPX Tracker uses a local-first persistence model powered by Android Room SQLite (with Write-Ahead Logging),
+                Jetpack DataStore, and Android Storage Access Framework (SAF) directory permissions. Offline map packs,
+                elevation DEM tiles, tracks, waypoints, and exported Trip Reports reside exclusively in your app storage
+                or the folders you explicitly grant access to.
+              </p>
+              <p>
+                Built-in Storage &amp; Database tools allow you to inspect WAL integrity, compact the database, create a
+                local backup file, or delete individual tracks and downloaded region tiles at any time. Uninstalling the
+                app removes internal app database storage automatically (files exported to external folders or mounted SD
+                cards remain under your control).
+              </p>
+            </>
+          ) : (
+            <p>
+              Data is stored locally on your device in sandboxed application storage. Retention remains entirely under your
+              control: deleting records inside the app or uninstalling the application clears local app storage.
+            </p>
+          )}
+        </section>
+
+        <section id="section-8" class="pp-section">
+          <h2>8. Third-Party Services &amp; Network Endpoints</h2>
+          <p>{app.dataPractices.thirdPartyServices}</p>
+          {isGpxTracker && (
+            <>
+              <p>
+                GPX Tracker contains no Shaun Labs backend server. Depending on the online map style or tool you select,
+                requests are made directly from your device over HTTPS to the following external providers:
+              </p>
+              <ul>
+                <li>
+                  <strong>Map Tiles &amp; Offline Regional Packs:</strong> Barikoi Maps (<code>map.barikoi.com</code>),
+                  OpenStreetMap (<code>tile.openstreetmap.org</code>), OpenTopoMap (<code>tile.opentopomap.org</code>),
+                  and optional custom XYZ or WMS tile servers that you configure manually (custom user-configured servers
+                  may support HTTP if entered by you).
+                </li>
+                <li>
+                  <strong>Elevation &amp; Terrain DEM Tiles:</strong> Open-Elevation (<code>api.open-elevation.com</code>)
+                  and AWS Open Terrain Tiles (<code>elevation-tiles-prod.s3.amazonaws.com</code>) for elevation profile
+                  lookups and offline slope shading.
+                </li>
+                <li>
+                  <strong>Place Search &amp; Trail Routing:</strong> Komoot Photon (<code>photon.komoot.io</code>) for
+                  place/address search and OSRM (<code>routing.openstreetmap.de</code>) for optional trail/road route
+                  calculation.
+                </li>
+                <li>
+                  <strong>Weather Forecasts:</strong> WeatherAPI (<code>api.weatherapi.com</code>) and Open-Meteo (
+                  <code>api.open-meteo.com</code>) using rounded grid coordinates (for weather conditions along your map
+                  viewport rather than raw user identity).
+                </li>
+                <li>
+                  <strong>User-Initiated SMS Check-In:</strong> When you tap Safety Check-In, GPX Tracker opens your
+                  device SMS client using Android <code>ACTION_SENDTO</code> (<code>smsto:</code>) with a pre-filled GPS,
+                  MGRS, and <code>maps.google.com</code> link. Nothing is sent automatically until you press Send in your
+                  SMS app.
+                </li>
+              </ul>
+            </>
+          )}
+        </section>
+
+        <section id="section-9" class="pp-section">
+          <h2>9. Tracking, Advertising &amp; Analytics</h2>
+          <p>
+            <strong>{app.name} does not contain advertising SDKs, ad networks, or behavioral profiling.</strong>
+          </p>
+          <ul>
+            <li>We do not access or transmit the Android Advertising ID (AAID).</li>
+            <li>We do not bundle Firebase Analytics, Google Analytics for Firebase, Facebook SDK, or third-party crash telemetry SDKs.</li>
+            <li>We never sell, rent, or trade user data or location history to data brokers or advertisers.</li>
+          </ul>
+        </section>
+
+        <section id="section-10" class="pp-section">
+          <h2>10. Data Sharing &amp; Disclosure</h2>
+          <p>
+            Shaun Labs does not share your on-device tracks, routes, or personal data with third parties because we do not
+            collect or host them on remote servers. Content leaves your device only when:
+          </p>
+          <ul>
+            <li>You manually tap Share or Export (for example, exporting a GPX file, Trip Report JPG, or SMS safety check-in).</li>
+            <li>You use an online map, search, routing, elevation, or weather lookup while connected to the internet, in which case standard network headers (IP address) and the requested tile/coordinate/query parameters are sent to that provider.</li>
+            <li>Disclosure of direct support emails is strictly required to comply with applicable law or valid legal process.</li>
+          </ul>
+        </section>
+
+        <section id="section-11" class="pp-section">
+          <h2>11. User Rights &amp; Data Deletion</h2>
+          <p>
+            Because your routes, waypoints, and settings stay on your device, you have full direct control over access,
+            portability, and erasure:
+          </p>
+          <ul>
+            <li><strong>Export &amp; Portability:</strong> Export individual or archived tracks at any time as GPX or visual Trip Reports, or copy database backups locally.</li>
+            <li><strong>On-Device Deletion:</strong> Delete tracks, plans, downloaded offline map packs, or mounted folders inside the app, clear app storage in Android Settings, or uninstall {app.name}.</li>
+            <li><strong>Support Email Deletion:</strong> To request deletion of any support emails you previously sent to {site.brand}, contact <a href={`mailto:${site.email}`}>{site.email}</a> with the subject line "Privacy Deletion Request".</li>
+          </ul>
+        </section>
+
+        <section id="section-12" class="pp-section">
+          <h2>12. Children's Privacy</h2>
+          <p>
+            {app.name} is designed for general adult and outdoor navigation audiences and is not directed at children under
+            13 (or the applicable age of digital consent in your jurisdiction). We do not knowingly collect personal
+            information from children. If a parent or guardian believes support correspondence involving a child was sent
+            to us, please email <a href={`mailto:${site.email}`}>{site.email}</a> so we can remove it immediately.
+          </p>
+        </section>
+
+        <section id="section-13" class="pp-section">
+          <h2>13. Local-First Processing &amp; International Users</h2>
+          <p>
+            Most processing inside {app.name} takes place directly on your smartphone hardware. When you voluntarily use
+            optional online tiles, geocoding, routing, or weather APIs, requests travel directly from your device to the
+            selected third-party provider's servers, which may be located outside your country of residence and governed
+            by those providers' respective privacy notices.
+          </p>
+        </section>
+
+        <section id="section-14" class="pp-section">
+          <h2>14. Changes to This Privacy Policy</h2>
+          <p>
+            We may update this Privacy Policy whenever new app capabilities, map providers, or legal requirements change.
+            Updates are published at this URL with a revised Effective Date and Policy Version. Significant changes to
+            data practices will also be reflected in our Google Play Data Safety declarations and app release notes.
+          </p>
+        </section>
+
+        <section id="section-15" class="pp-section">
+          <h2>15. Contact Us</h2>
+          <p>
+            If you have questions, security findings, or deletion requests regarding {app.name} or this Privacy Policy,
+            contact {site.brand} directly:
+          </p>
+          <div class="pp-contact-card">
+            <p><strong>Developer:</strong> {site.brand} ({site.founder})</p>
+            <p><strong>Application:</strong> {app.name} (<code>{app.packageId}</code>)</p>
+            <p><strong>Location:</strong> {site.location}</p>
+            <p><strong>Email:</strong> <a href={`mailto:${site.email}`}>{site.email}</a></p>
+            <p><strong>App Overview:</strong> <a href={withBase(`/apps/${canonicalSlug}/`)}>{site.url}/apps/{canonicalSlug}/</a></p>
+          </div>
+        </section>
       </article>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .breadcrumb {
-    font-size: 0.9375rem;
+  .pp-header {
+    padding: 2.5rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .pp-breadcrumb {
+    font-size: 0.875rem;
     color: var(--text-subtle);
+    margin: 0 0 1rem;
+  }
+
+  .pp-breadcrumb a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .pp-breadcrumb a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+
+  .pp-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .pp-title-block {
+    max-width: 740px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .pp-title-block h1 {
+    margin: 0;
+  }
+
+  .pp-lead {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+  }
+
+  .pp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .pp-meta-grid {
+    margin: 1.75rem 0 0;
+    padding: 1rem 1.25rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .pp-meta-grid dt {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  .pp-meta-grid dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .pp-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .pp-toc-card {
+    position: sticky;
+    top: 5.25rem;
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .pp-toc-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  .pp-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .pp-toc-list a {
+    display: block;
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+
+  .pp-toc-list a:hover {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .pp-article {
+    max-width: 820px;
+  }
+
+  .pp-section {
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 5.5rem;
+  }
+
+  .pp-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+
+  .pp-section h2 {
+    margin-top: 0;
+  }
+
+  .pp-table-wrap {
+    overflow-x: auto;
+    margin: 1rem 0 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+  }
+
+  .pp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: left;
+  }
+
+  .pp-table th,
+  .pp-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .pp-table th {
+    background: var(--bg-subtle);
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .pp-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .pp-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .pp-badge-required {
+    background: rgba(15, 118, 110, 0.14);
+    color: #0f766e;
+  }
+
+  .pp-badge-optional {
+    background: rgba(3, 105, 161, 0.14);
+    color: #0369a1;
+  }
+
+  .pp-badge-none {
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  :global([data-theme='dark']) .pp-badge-required {
+    background: rgba(45, 212, 191, 0.16);
+    color: #5eead4;
+  }
+
+  :global([data-theme='dark']) .pp-badge-optional {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+  }
+
+  .pp-contact-card {
+    padding: 1.25rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .pp-contact-card p {
+    margin: 0.35rem 0;
+  }
+
+  @media (max-width: 960px) {
+    .pp-layout {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .pp-toc-card {
+      position: static;
+    }
+
+    .pp-toc-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.25rem 0.75rem;
+    }
+  }
+
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .pp-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .pp-header {
+      background: transparent;
+      padding: 0 0 1rem;
+    }
+
+    .pp-section {
+      break-inside: avoid;
+    }
   }
 </style>

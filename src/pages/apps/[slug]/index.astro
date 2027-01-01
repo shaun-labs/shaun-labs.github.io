@@ -1,13 +1,19 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
+import ScreenshotGallery from '../../../components/ScreenshotGallery.astro';
 import { site, withBase, type AppEntry } from '../../../data/site';
 
 export function getStaticPaths() {
-  return site.apps.map((app) => ({
-    params: { slug: app.slug },
-    props: { app },
-  }));
+  const paths: Array<{ params: { slug: string }; props: { app: AppEntry } }> = [];
+  for (const app of site.apps) {
+    paths.push({ params: { slug: app.slug }, props: { app } });
+    for (const alias of app.aliases ?? []) {
+      paths.push({ params: { slug: alias }, props: { app } });
+    }
+  }
+  return paths;
 }
 
 interface Props {
@@ -15,6 +21,10 @@ interface Props {
 }
 
 const { app } = Astro.props;
+
+const relatedPosts = (await getCollection('blog'))
+  .filter((post) => post.data.appSlug === app.slug)
+  .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
 ---
 
 <BaseLayout title={app.name} description={app.summary}>
@@ -25,145 +35,294 @@ const { app } = Astro.props;
   />
 
   <section class="section">
-    <div class="container app-detail-grid">
-      <div class="prose">
-        <p class="breadcrumb">
-          <a href={withBase('/apps/')}>Apps</a> / {app.name}
-        </p>
-
-        <h2>Overview</h2>
-        <p>{app.overview}</p>
-
-        <h2>Key features</h2>
-        <ul>
-          {app.features.map((feature) => <li>{feature}</li>)}
-        </ul>
-
-        {
-          app.video && (
-            <section class="demo-section stack-md" aria-label="Product demo video">
-              <h2>Product demo</h2>
-              {app.video.caption && <p>{app.video.caption}</p>}
-              <div class="video-frame">
-                <iframe
-                  src={`https://www.youtube.com/embed/${app.video.youtubeId}?rel=0`}
-                  title={app.video.title}
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerpolicy="strict-origin-when-cross-origin"
-                  allowfullscreen
-                />
-              </div>
-              <p>
-                <a href={app.video.url} target="_blank" rel="noopener noreferrer">
-                  Watch on YouTube ({site.youtubeHandle}) ↗
-                </a>
-              </p>
-            </section>
-          )
-        }
-
-        <h2>Support & privacy</h2>
-        <p>
-          For troubleshooting or bug reports, visit the <a href={withBase('/support/')}>Support Center</a> or email{' '}
-          <a href={`mailto:${site.email}`}>{site.email}</a>. Review the{' '}
-          <a href={withBase(`/apps/${app.slug}/privacy/`)}>application privacy policy</a> for details on permissions and device storage.
-        </p>
-      </div>
-
-      <aside class="card stack-md" aria-label="Application details">
-        <div class="aside-title-row">
-          {app.icon && (
+    <div class="container stack-lg">
+      {
+        app.featureGraphic && (
+          <div class="feature-banner">
             <img
-              class="aside-icon"
-              src={withBase(app.icon)}
-              alt={`${app.name} icon`}
-              width="52"
-              height="52"
+              src={withBase(app.featureGraphic)}
+              alt={`${app.name} feature graphic`}
+              width="1024"
+              height="500"
+              loading="eager"
+              decoding="async"
             />
-          )}
-          <h3>Application info</h3>
-        </div>
-        <dl class="info-list">
-          <div>
-            <dt>Developer</dt>
-            <dd>{site.brand}</dd>
           </div>
-          <div>
-            <dt>Platform</dt>
-            <dd>{app.platform}</dd>
-          </div>
-          <div>
-            <dt>Category</dt>
-            <dd>{app.category}</dd>
-          </div>
-          <div>
-            <dt>Status</dt>
-            <dd>{app.status}</dd>
-          </div>
-          <div>
-            <dt>Package ID</dt>
-            <dd><code>{app.packageId}</code></dd>
-          </div>
-        </dl>
+        )
+      }
 
-        <div class="stack-sm">
+      <div class="app-detail-grid">
+        <div class="prose app-prose">
+          <p class="breadcrumb">
+            <a href={withBase('/apps/')}>Apps</a> / {app.name}
+          </p>
+
+          <h2>Overview</h2>
+          <p>{app.overview}</p>
+
           {
-            app.playStoreUrl ? (
-              <a
-                class="btn btn-primary"
-                href={app.playStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Get it on Google Play ↗
-              </a>
-            ) : (
-              <p class="meta-note">
-                Google Play download link will appear here once published.
-              </p>
+            app.supportedFormats && app.ecosystems && (
+              <div class="compat-box card">
+                <div class="stack-sm">
+                  <h3>Supported spatial formats</h3>
+                  <div class="chip-wrap">
+                    {app.supportedFormats.map((fmt) => <span class="meta-pill">{fmt}</span>)}
+                  </div>
+                </div>
+                <div class="stack-sm">
+                  <h3>Compatible route ecosystems</h3>
+                  <p class="meta-note">{app.ecosystems.join(' · ')}</p>
+                </div>
+              </div>
             )
           }
+
+          <h2>Key highlights</h2>
+          <ul>
+            {app.features.map((feature) => <li>{feature}</li>)}
+          </ul>
+
+          {
+            app.featureGroups && (
+              <section class="feature-modules stack-md" aria-label="Detailed capabilities">
+                <h2>Core capabilities</h2>
+                <div class="module-grid">
+                  {app.featureGroups.map((group) => (
+                    <article class="card stack-sm">
+                      <h3>{group.title}</h3>
+                      <p>{group.description}</p>
+                      <ul>
+                        {group.bullets.map((b) => <li>{b}</li>)}
+                      </ul>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+
           {
             app.video && (
-              <a
-                class="btn btn-secondary"
-                href={app.video.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Watch demo on YouTube ↗
-              </a>
+              <section class="demo-section stack-md" aria-label="Product demo video">
+                <h2>Product demo</h2>
+                {app.video.caption && <p>{app.video.caption}</p>}
+                <div class="video-frame">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${app.video.youtubeId}?rel=0`}
+                    title={app.video.title}
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                  />
+                </div>
+                <p>
+                  <a href={app.video.url} target="_blank" rel="noopener noreferrer">
+                    Watch on YouTube ({site.youtubeHandle}) ↗
+                  </a>
+                </p>
+              </section>
             )
           }
-          <a class="btn btn-secondary" href={withBase(`/apps/${app.slug}/privacy/`)}>
-            Read app privacy policy
-          </a>
-          <a class="btn btn-secondary" href={withBase('/support/')}>
-            Get app support
-          </a>
+
+          <h2>Support &amp; privacy</h2>
+          <p>
+            For troubleshooting or bug reports, visit the <a href={withBase('/support/')}>Support Center</a> or email{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>. Review the{' '}
+            <a href={withBase(app.privacyPath)}>application privacy policy</a> for complete details on permissions, on-device storage, and network requests.
+          </p>
         </div>
-      </aside>
+
+        <aside class="card stack-md app-aside" aria-label="Application details">
+          <div class="aside-title-row">
+            {app.icon && (
+              <img
+                class="aside-icon"
+                src={withBase(app.icon)}
+                alt={`${app.name} icon`}
+                width="52"
+                height="52"
+              />
+            )}
+            <div>
+              <h3>{app.shortName ?? app.name}</h3>
+              <p class="meta-note">{app.category}</p>
+            </div>
+          </div>
+
+          <dl class="info-list">
+            <div>
+              <dt>Developer</dt>
+              <dd>{site.brand}</dd>
+            </div>
+            <div>
+              <dt>Platform</dt>
+              <dd>{app.platform}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{app.status}</dd>
+            </div>
+            <div>
+              <dt>Package ID</dt>
+              <dd><code>{app.packageId}</code></dd>
+            </div>
+          </dl>
+
+          <div class="stack-sm">
+            {
+              app.playStoreUrl ? (
+                <a
+                  class="btn btn-primary"
+                  href={app.playStoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Get it on Google Play ↗
+                </a>
+              ) : (
+                <p class="meta-note">
+                  Google Play listing configured (`{app.packageId}`); public store link will appear once live.
+                </p>
+              )
+            }
+            <a class="btn btn-primary" href={withBase(app.privacyPath)}>
+              Read Privacy Policy
+            </a>
+            {
+              app.video && (
+                <a
+                  class="btn btn-secondary"
+                  href={app.video.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Watch demo on YouTube ↗
+                </a>
+              )
+            }
+            {
+              relatedPosts.length > 0 && (
+                <a class="btn btn-secondary" href={withBase('/blog/')}>
+                  Read Trail Guides &amp; Blog
+                </a>
+              )
+            }
+            <a class="btn btn-secondary" href={withBase('/support/')}>
+              Get app support
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      {app.screenshots && app.screenshots.length > 0 && (
+        <ScreenshotGallery screenshots={app.screenshots} appName={app.name} />
+      )}
+
+      {
+        relatedPosts.length > 0 && (
+          <section class="related-posts stack-md" aria-label="Related guides and engineering notes">
+            <div class="section-row">
+              <div class="stack-sm">
+                <h2>Guides &amp; engineering articles</h2>
+                <p>Deep dives into offline maps, GPS file formats, and {app.shortName ?? app.name} architecture.</p>
+              </div>
+              <a class="btn btn-secondary" href={withBase('/blog/')}>View all posts</a>
+            </div>
+            <div class="grid-3">
+              {relatedPosts.map((post) => (
+                <article class="card card-interactive stack-sm">
+                  <div class="related-meta">
+                    <span class="meta-pill">{post.data.category}</span>
+                    <span class="meta-note">{post.data.readingTime}</span>
+                  </div>
+                  <h3>
+                    <a class="related-link" href={withBase(`/blog/${post.id}/`)}>
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p>{post.data.description}</p>
+                  <div class="related-foot">
+                    <a href={withBase(`/blog/${post.id}/`)}>Read article</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )
+      }
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  .feature-banner {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    background: #070b11;
+  }
+
+  .feature-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
   .app-detail-grid {
     display: grid;
     gap: 2.25rem;
     align-items: start;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
     .app-detail-grid {
-      grid-template-columns: 1.45fr 1fr;
+      grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 0.95fr);
     }
+  }
+
+  .app-prose {
+    max-width: none;
+  }
+
+  .app-aside {
+    position: sticky;
+    top: 5.5rem;
   }
 
   .breadcrumb {
     font-size: 0.9375rem;
     color: var(--text-subtle);
+  }
+
+  .compat-box {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    background: var(--bg-subtle);
+  }
+
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .module-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 680px) {
+    .module-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .module-grid h3 {
+    font-size: 1.05rem;
   }
 
   .aside-title-row {
@@ -235,5 +394,43 @@ const { app } = Astro.props;
     margin: 0;
     font-weight: 500;
     text-align: right;
+  }
+
+  .related-posts {
+    margin-top: 1.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .related-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .related-link {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .related-link:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+
+  .related-foot {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
   }
 </style>
